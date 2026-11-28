@@ -5,6 +5,8 @@
 .bk-name{display:flex;gap:8px;align-items:center}.bk-name input{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 18px var(--font);padding:0 12px;min-width:0}
 .bk-save{min-height:46px;border-radius:12px;background:var(--gold,#B89A5E);color:#1a1208;font-weight:800;font-size:16px;border:0;padding:0 18px}
 .bk-note{font-size:14px;color:var(--muted);line-height:1.45}
+.bunch{display:flex;gap:8px;margin-top:6px}.bunch button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(184,154,94,.45);background:rgba(0,0,0,.3);color:inherit;font-weight:900;font-size:15px}.bunch button small{display:block;font-size:11px;font-weight:800;opacity:.7}.bunch button[data-armed]{background:#8B1A14;color:#fff}
+.fl-thrown{font-weight:900;font-size:15px;opacity:.85}
 </style>
 <title>Pinochle Score Card</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
@@ -540,7 +542,7 @@ details summary{font-weight:800;font-size:14px;color:var(--btn);cursor:pointer;m
     <div class="top"><h2>Settings</h2><button class="x" type="button" data-close aria-label="Close">&#10005;</button></div>
     <div class="setlinks"><button class="verbtn" type="button" data-open="ruleSheet"><span>How to play &amp; scoring<small style="display:block">The rules for Pinochle</small></span><span>Open &rsaquo;</span></button><button class="verbtn" type="button" data-teams="1"><span>Teams &amp; names<small style="display:block">Names, initials and saved teams</small></span><span>Open &rsaquo;</span></button></div>
     
-    <div class="cap2">Game</div><div class="list"><div class="li"><span>Teams<small class="hint2">2 for partners, 3 for cutthroat</small></span><div class="step"><button type="button" data-st="teamCount" data-d="-1" aria-label="Less Teams">&minus;</button><output id="v_teamCount">0</output><button type="button" data-st="teamCount" data-d="1" aria-label="More Teams">+</button></div></div><div class="li"><span>Play to</span><div class="step"><button type="button" data-st="playTo" data-d="-1" aria-label="Less Play to">&minus;</button><output id="v_playTo">0</output><button type="button" data-st="playTo" data-d="1" aria-label="More Play to">+</button></div></div><div class="li"><span>Counting</span><div class="seg" role="group" aria-label="Counting"><button type="button" data-sv="scale:tens" aria-pressed="false">Tens (250 a hand)</button><button type="button" data-sv="scale:ones" aria-pressed="false">Ones (25 a hand)</button></div></div><div class="li"><span>Must take a trick to keep meld</span><button class="sw" type="button" role="switch" data-sw="needTrick" aria-checked="true" aria-label="Must take a trick to keep meld"></button></div></div>
+    <div class="cap2">Game</div><div class="list"><div class="li"><span>Teams<small class="hint2">2 for partners, 3 for cutthroat</small></span><div class="step"><button type="button" data-st="teamCount" data-d="-1" aria-label="Less Teams">&minus;</button><output id="v_teamCount">0</output><button type="button" data-st="teamCount" data-d="1" aria-label="More Teams">+</button></div></div><div class="li"><span>Play to</span><div class="step"><button type="button" data-st="playTo" data-d="-1" aria-label="Less Play to">&minus;</button><output id="v_playTo">0</output><button type="button" data-st="playTo" data-d="1" aria-label="More Play to">+</button></div></div><div class="li"><span>Counting</span><div class="seg" role="group" aria-label="Counting"><button type="button" data-sv="scale:tens" aria-pressed="false">Tens (250 a hand)</button><button type="button" data-sv="scale:ones" aria-pressed="false">Ones (25 a hand)</button></div></div><div class="li"><span>Bid or bunch<small class="hint2">other team gets</small></span><div class="seg" role="group" aria-label="Bid or bunch"><button type="button" data-sv="bunchDef:meld" aria-pressed="false">Their meld</button><button type="button" data-sv="bunchDef:bid" aria-pressed="false">The bid</button><button type="button" data-sv="bunchDef:none" aria-pressed="false">Nothing</button></div></div><div class="li"><span>Must take a trick to keep meld</span><button class="sw" type="button" role="switch" data-sw="needTrick" aria-checked="true" aria-label="Must take a trick to keep meld"></button></div></div>
     <div class="cap2">Record book</div>
     <div class="list"><div class="li"><span>Record book<small class="hint2" id="bkLine"></small></span><button class="verbtn" type="button" id="openBook" style="padding:6px 12px;min-height:40px">Open &rsaquo;</button></div>
     <div class="li"><span>Your name on the score cards<small class="hint2" id="bkOwnerLine"></small></span><button class="verbtn" type="button" id="bkEditName" style="padding:6px 12px;min-height:40px">Set</button></div></div>
@@ -578,19 +580,25 @@ function suitTag(k) { var s = suitOf(k); return s ? '<span class="st' + (s[3] ? 
 var GAME = {
   word2: 'hand',
   id: 'pinochle', title: 'Pinochle Score Card', word: 'Team', minP: 2, maxP: 4, defP: 2, maxR: 30, minRows: 6,
-  def: { playTo: 1500, scale: 'tens', meldMin: 0, needTrick: true },
+  def: { playTo: 1500, scale: 'tens', meldMin: 0, needTrick: true, bunchDef: 'meld' },
   lim: { playTo: [100, 5000, 50] },
   fields: { bid: [0, 9999, 1], meld: [0, 9999, 1], tricks: [0, 9999, 1] },
   sample: 'Us, three forty. Them, one ten. Bid made.',
-  blank: function () { return { bidder: 0, bid: 0, meld: 0, tricks: 0, trump: '' }; },
+  blank: function () { return { bidder: 0, bid: 0, meld: 0, tricks: 0, trump: '', thrown: 0 }; },
   per: function (c) { return c.settings.scale === 'tens' ? 250 : 25; },
   score: function (e, r, t, c) {
     var s = c.settings, meld = e.meld, tr = e.tricks;
+    if (e.thrown) {   /* bid or bunch: the bidder threw it in, no tricks played */
+      if (e.bidder) return -e.bid;
+      if (s.bunchDef === 'none') return 0;
+      if (s.bunchDef === 'bid') { var bb = 0, k; for (k = 0; k < c.N(); k++) { var o = c.peek ? c.peek(r, k) : c.entry(r, k); if (o && o.bidder) bb = o.bid; } return bb; }
+      return meld;
+    }
     if (s.needTrick && tr === 0) meld = 0;
     if (e.bidder) return meld + tr >= e.bid ? meld + tr : -e.bid;
     return meld + tr;
   },
-  cell: function (e, r, t, c) { var sc = GAME.score(e, r, t, c); return (e.bidder ? '<small>' + (sc < 0 ? 'SET' : 'bid ' + e.bid) + (e.trump ? ' ' + suitTag(e.trump) : '') + '</small>' : '') + c.num(sc); },
+  cell: function (e, r, t, c) { var sc = GAME.score(e, r, t, c); return (e.bidder ? '<small>' + (e.thrown ? 'THREW IN' : sc < 0 ? 'SET' : 'bid ' + e.bid) + (e.trump ? ' ' + suitTag(e.trump) : '') + '</small>' : '') + c.num(sc); },
   hot: function (e, r, t, c) { return e.bidder && GAME.score(e, r, t, c) >= 0 && e.meld + e.tricks >= e.bid + (c.settings.scale === 'tens' ? 100 : 10); },
   rowLabel: function (r) { return { b: 'H' + (r + 1), s: '' }; },
   roundName: function (r) { return 'hand ' + (r + 1); },
@@ -604,21 +612,24 @@ var GAME = {
     var N = c.N(), k, sum = e.tricks;
     if (e.bidder && !e.bid) return 'Enter the bid.';
     for (k = 0; k < N; k++) if (k !== t) { var o = c.entry(r, k); if (o) { sum += o.tricks; if (o.bidder && e.bidder) return c.G.names[k] + ' is already marked as the bidder this hand.'; } }
+    if (e.thrown) return '';
     if (sum > GAME.per(c)) return 'That is ' + sum + ' trick points in a ' + GAME.per(c) + '-point hand. Check the counts.';
     return '';
   },
   paint: function (d, ui, c) {
     var s = c.settings, h = ui.seg('bidder', 'Took the bid', [[0, 'No'], [1, 'Yes']]);
     if (d.e.bidder) h += ui.keypad('bid', 'Bid', '', false);
-    h += ui.keypad('meld', 'Meld', s.needTrick ? 'counts only if you take a trick' : '', false);
-    h += ui.keypad('tricks', 'Trick points', 'counters taken' + (s.scale === 'tens' ? ', last trick 10' : ', last trick 1'), false);
+    h += ui.seg('thrown', d.e.bidder ? 'Threw it in' : 'Bidder threw it in', [[0, 'No'], [1, 'Yes']], 'bid or bunch');
+    h += ui.keypad('meld', 'Meld', d.e.thrown ? '' : (s.needTrick ? 'counts only if you take a trick' : ''), false);
+    if (!d.e.thrown) h += ui.keypad('tricks', 'Trick points', 'counters taken' + (s.scale === 'tens' ? ', last trick 10' : ', last trick 1'), false);
     var sc = GAME.score(d.e, d.r, d.t, c);
-    if (d.e.bidder) h += ui.line(sc < 0 ? '<b>Set!</b> ' + (d.e.meld + d.e.tricks) + ' is short of ' + d.e.bid + ', so minus ' + d.e.bid : 'Made the bid: ' + d.e.meld + ' + ' + d.e.tricks + ' = <b>' + sc + '</b>');
+    if (d.e.thrown) h += ui.line(d.e.bidder ? 'Threw it in: <b>minus ' + d.e.bid + '</b>' : 'Bidder threw it in: <b>' + sc + '</b>');
+    else if (d.e.bidder) h += ui.line(sc < 0 ? '<b>Set!</b> ' + (d.e.meld + d.e.tricks) + ' is short of ' + d.e.bid + ', so minus ' + d.e.bid : 'Made the bid: ' + d.e.meld + ' + ' + d.e.tricks + ' = <b>' + sc + '</b>');
     else if (s.needTrick && d.e.tricks === 0 && d.e.meld) h += ui.line('No tricks taken, so the meld does not count: <b>0</b>');
     return h;
   },
   callout: function (e, r, t, sc, c) { return c.G.names[t] + (e.bidder ? (sc < 0 ? ' goes set. Minus ' + Math.abs(sc) : ' makes the bid. ' + sc) : ', ' + sc); },
-  kind: function (e, r, t, sc, c) { if (e.bidder && sc < 0) return 'ouch'; if (GAME.hot(e, r, t, c)) return 'big'; if (!e.bidder && sc === 0) return 'fail'; return 'normal'; },
+  kind: function (e, r, t, sc, c) { if (e.thrown) return 'normal'; if (e.bidder && sc < 0) return 'ouch'; if (GAME.hot(e, r, t, c)) return 'big'; if (!e.bidder && sc === 0) return 'fail'; return 'normal'; },
   stepText: function (k, v) { if (k === 'teamCount') return v + ' teams'; return String(v); },
   teamNote: function () { return 'Partnership pinochle is 2 teams of 2. Cutthroat is 3 players; use 3 "teams" with one name each.'; },
   flow: { phases: [['bid', 'Bid & meld', 'Step 1: tap Bid on the winning team, pick trump, enter meld'], ['take', 'Tricks', 'Step 2: play the hand, then enter trick points']] },
@@ -629,12 +640,13 @@ var GAME = {
   flowRow: function (t, c, ui) {
     var e = c.e[t];
     if (c.phase === 'bid') return '<button type="button" class="fl-bid' + (e.bidder ? ' on' : '') + '" data-fbid="' + t + '">' + (e.bidder ? e.bid + '<small>bid</small>' : 'Bid?') + '</button>' + ui.ctl(t, 'meld', 'meld');
+    if (e.thrown) return '<span class="fl-thrown">' + (e.bidder ? 'Threw it in' : 'No play') + '</span>';
     return ui.ctl(t, 'tricks', 'tricks');
   },
   flowSub: function (t, e, c, ctx) {
     var s = (e.bidder ? 'bid ' + e.bid + (e.trump ? ' ' + suitTag(e.trump) : '') + ' &middot; ' : '') + 'meld ' + e.meld;
     if (c.phase === 'take') { var sc = GAME.score(e, c.r, t, ctx); s += ' &middot; ' + (sc > 0 ? '+' : '') + sc; }
-    if (c.phase === 'done' && e.bidder && GAME.score(e, c.r, t, ctx) < 0) s += ' &middot; SET';
+    if (c.phase === 'done' && e.bidder && GAME.score(e, c.r, t, ctx) < 0) s += e.thrown ? ' &middot; THREW IN' : ' &middot; SET';
     return s;
   },
   flowExtra: function (c, ctx) {
@@ -642,13 +654,27 @@ var GAME = {
     if (c.phase === 'bid') {
       var h = '<div class="trump"><span>Trump</span>';
       SUITS.forEach(function (s) { h += '<button type="button" class="tb' + (s[3] ? ' red' : '') + (tr === s[0] ? ' on' : '') + '" data-ftrump="' + s[0] + '" aria-label="' + s[2] + '" aria-pressed="' + (tr === s[0]) + '">' + s[1] + '</button>'; });
-      return h + '</div>';
+      h += '</div><div class="bunch"><button type="button" data-fbunch="1">Throw it in<small>bid or bunch</small></button><button type="button" data-fnines="1">5 nines<small>redeal</small></button></div>';
+      return h;
     }
+    if (c.phase === 'take' && c.e[0] && c.e[0].thrown) return '<div class="trump on"><span>Bid or bunch</span><b>Thrown in</b></div>';
     if (c.phase === 'take' && tr) { var su = suitOf(tr); return '<div class="trump on"><span>Trump is</span><b class="' + (su[3] ? 'red' : '') + '">' + su[1] + ' ' + su[2] + '</b></div>'; }
     return '';
   },
   flowTap: function (b, c, ctx, api) {
     if (b.hasAttribute('data-ftrump')) { var k = b.getAttribute('data-ftrump'); for (var j = 0; j < c.e.length; j++) c.e[j].trump = k; return true; }
+    if (b.hasAttribute('data-fbunch')) {
+      var bt = -1, q; for (q = 0; q < c.e.length; q++) if (c.e[q].bidder) bt = q;
+      if (bt < 0 || !c.e[bt].bid) { api.say('Mark the bid first, then throw it in.'); return true; }
+      if (!b.getAttribute('data-armed')) { b.setAttribute('data-armed', '1'); b.innerHTML = 'Tap again<small>to throw it in</small>'; setTimeout(function () { b.removeAttribute('data-armed'); b.innerHTML = 'Throw it in<small>bid or bunch</small>'; }, 3000); return 'armed'; }
+      api.snap(); for (q = 0; q < c.e.length; q++) { c.e[q].thrown = 1; c.e[q].tricks = 0; } c.phase = 'take';
+      api.say(ctx.G.names[bt] + ' throws it in. Minus ' + c.e[bt].bid + '.'); return true;
+    }
+    if (b.hasAttribute('data-fnines')) {
+      if (!b.getAttribute('data-armed')) { b.setAttribute('data-armed', '1'); b.innerHTML = 'Tap again<small>to redeal</small>'; setTimeout(function () { b.removeAttribute('data-armed'); b.innerHTML = '5 nines<small>redeal</small>'; }, 3000); return 'armed'; }
+      api.snap(); for (var q2 = 0; q2 < c.e.length; q2++) c.e[q2] = GAME.blank(); c.phase = 'bid'; c.nines = (c.nines || 0) + 1;
+      api.say('Five nines! Throw them in and redeal.'); return true;
+    }
     if (!b.hasAttribute('data-fbid')) return false;
     var t = +b.getAttribute('data-fbid');
     for (var k = 0; k < c.e.length; k++) { if (k !== t) { c.e[k].bidder = 0; c.e[k].bid = 0; } }
@@ -672,12 +698,13 @@ var GAME = {
       var need = c.e[bt].bid - c.e[bt].meld;
       return { ok: true, txt: ctx.esc(ctx.G.names[bt]) + ' bid ' + c.e[bt].bid + ' in ' + suitOf(c.e[bt].trump)[2] + (need > 0 ? ' &middot; needs ' + need + ' in tricks' : ' &middot; meld already covers it') };
     }
+    if (c.e[0] && c.e[0].thrown) return { ok: true, txt: ctx.esc(ctx.G.names[bt]) + ' threw it in: minus ' + c.e[bt].bid + '. ' + (ctx.settings.bunchDef === 'none' ? 'The other team gets nothing.' : ctx.settings.bunchDef === 'bid' ? 'The other team gets ' + c.e[bt].bid + '.' : 'The other team keeps its meld.') + ' Tap Score it.' };
     return st === per ? { ok: true, txt: 'All ' + per + ' trick points counted' } : { ok: false, txt: 'Trick points add up to ' + st + '. They need to total ' + per + '.' };
   },
-  flowLockSay: function (c, ctx) { for (var t = 0; t < ctx.N(); t++) if (c.e[t].bidder) return ctx.G.names[t] + ' bid ' + c.e[t].bid + ' in ' + suitOf(c.e[t].trump)[2] + '.'; return ''; },
+  flowLockSay: function (c, ctx) { if (c.e[0] && c.e[0].thrown) return ''; for (var t = 0; t < ctx.N(); t++) if (c.e[t].bidder) return ctx.G.names[t] + ' bid ' + c.e[t].bid + ' in ' + suitOf(c.e[t].trump)[2] + '.'; return ''; },
   flowCallout: function (c, ctx) {
     var out = [], t;
-    for (t = 0; t < ctx.N(); t++) { var e = c.e[t], sc = GAME.score(e, c.r, t, ctx); out.push(ctx.G.names[t] + (e.bidder ? (sc < 0 ? ' went set, minus ' + Math.abs(sc) : ' made the bid, ' + sc) : ', ' + sc)); }
+    for (t = 0; t < ctx.N(); t++) { var e = c.e[t], sc = GAME.score(e, c.r, t, ctx); out.push(ctx.G.names[t] + (e.bidder ? (e.thrown ? ' threw it in, minus ' + Math.abs(sc) : sc < 0 ? ' went set, minus ' + Math.abs(sc) : ' made the bid, ' + sc) : ', ' + sc)); }
     return out.join('. ');
   },
   rules: function (c) {
@@ -686,6 +713,8 @@ var GAME = {
       '<h3>Bidding</h3><p>Bid in ' + (tens ? 'tens' : 'ones') + '. The high bidder names trump' + (c.N() === 2 ? ', partners pass cards (usually 4)' : '') + ', then everyone melds. The bidding team must reach their bid with meld plus trick points, or they go set and lose the bid.</p>' +
       '<h3>Meld</h3><table><tr><td>Run (A 10 K Q J of trump)</td><td>' + 15 * k + '</td></tr><tr><td>Royal marriage (K Q of trump)</td><td>' + 4 * k + '</td></tr><tr><td>Marriage (K Q, other suit)</td><td>' + 2 * k + '</td></tr><tr><td>Pinochle (J♦ Q♠)</td><td>' + 4 * k + '</td></tr><tr><td>Double pinochle</td><td>' + 30 * k + '</td></tr><tr><td>Dix (9 of trump)</td><td>' + 1 * k + '</td></tr><tr><td>Aces around</td><td>' + 10 * k + '</td></tr><tr><td>Kings around</td><td>' + 8 * k + '</td></tr><tr><td>Queens around</td><td>' + 6 * k + '</td></tr><tr><td>Jacks around</td><td>' + 4 * k + '</td></tr><tr><td>Double around (all 8)</td><td>' + (k === 10 ? '1000 / 800 / 600 / 400' : '100 / 80 / 60 / 40') + '</td></tr></table>' +
       '<h3>Tricks</h3><p>Follow suit and beat the trick if you can; otherwise trump. Aces, tens and kings are counters: ' + k + ' each (' + 24 * k + ' in the deck) plus ' + k + ' for the last trick, ' + 25 * k + ' a hand. ' + (s.needTrick ? 'A team that takes no tricks loses its meld.' : '') + '</p>' +
+      '<h3>Bid or bunch</h3><p>After seeing the meld, the high bidder can throw the hand in instead of playing it. The bidding team loses the bid' + (s.bunchDef === 'none' ? ' and the other team scores nothing.' : s.bunchDef === 'bid' ? ' and the other team scores the bid.' : ' and the other team keeps its meld.') + ' Tap <b>Throw it in</b> (twice) on the Bid &amp; meld screen.</p>' +
+      '<h3>Five nines</h3><p>A player dealt five or more nines can throw the hand in for a redeal. Nobody scores. Tap <b>5 nines</b> (twice) and deal again.</p>' +
       '<h3>Scoring on this card</h3><p>For each hand, mark which team took the bid, then enter the bid, meld and trick points for both teams. Made bids score meld plus tricks; a set subtracts the bid. First to ' + c.num(s.playTo) + ' wins (the bidding team wins if both get there on the same hand).</p>';
   }
 };
@@ -1435,7 +1464,9 @@ var RVHeat = (function () {
       if (a === 'unscore') { snap(); if (G.rounds[c.r]) G.rounds[c.r] = []; c.phase = GAME.flow.phases.length === 1 ? 'bid' : 'take'; c.line = ''; G.x.cur = c; store(K_STATE, G); render(); tone(480, 0.05, 'triangle'); return true; }
       if (a === 'nextround') { snap(); G.x.cur = { r: c.r + 1, phase: 'bid', e: [] }; store(K_STATE, G); render(); buzz(15); tone(620, 0.07, 'triangle'); return true; }
     }
-    if (GAME.flowTap && GAME.flowTap(b, flowCur(), ctx, { openKp: openKp, setF: setF })) { store(K_STATE, G); render(); return true; }
+    var ftr = GAME.flowTap && GAME.flowTap(b, flowCur(), ctx, { openKp: openKp, setF: setF, say: say, snap: snap });
+    if (ftr === 'armed') { buzz(15); return true; }
+    if (ftr) { store(K_STATE, G); render(); return true; }
     return false;
   }
   function openKp(t, f) {
